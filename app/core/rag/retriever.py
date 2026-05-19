@@ -18,8 +18,9 @@ class Retriever:
         embedding_str = "[" + ",".join(map(str, embedding)) + "]"
         await self.db.execute(
             text("""
-            INSERT INTO conversation_vectors (user_id, conversation_id, embedding) VALUES (:user_id, :conversation_id, :embedding)
-            """),
+                 INSERT INTO conversation_vectors (user_id, conversation_id, embedding)
+                 VALUES (:user_id, :conversation_id, :embedding)
+                 """),
             {
                 "user_id": user_id,
                 "conversation_id": conversation_id,
@@ -31,21 +32,28 @@ class Retriever:
             self,
             user_id: int,
             query: str,
-            limit: int = 3
-    ) -> list[str] :
-        embeddings = await Embedder.embed(query)  # 쿼리를 벡터(숫자배열)로 변환
-        embeddings_str = "[" + ",".join(map(str, embeddings)) + "]"  # 벡터를 SQL에서 사용할 수 있게 문자열로 변환
-        # [0.123 , -0.456, 0.789]
+            limit: int = 1,
+            threshold: float = 0.8  # 유사도 임계값 (0~1, 높을수록 엄격)
+    ) -> list[str]:
+        embedding = await Embedder.embed(query)
+        embedding_str = "[" + ",".join(map(str, embedding)) + "]"
 
-        # cv.embedding <=> CAST(:embedding AS vector) -> 벡터간의 거리 계산 해서 유사도를 계산해서 가장 가까운것 3개 가져온다
         result = await self.db.execute(
             text("""
-            SELECT c.encrtpted_content FROM conversation_vectors cv JOIN conversation c ON cv.conversation_id = c.id
-                WHERE cv.user_id = :user_id ORDER BY cv.embedding <=> CAST(:embedding AS vector) LIMIT :limit
-            """),
-            {"user_id": user_id,"embedding":embeddings_str, "limit": limit}
+                 SELECT c.encrypted_content,
+                        1 - (cv.embedding <=> CAST(:embedding AS vector)) AS similarity
+                 FROM conversation_vectors cv
+                          JOIN conversations c ON cv.conversation_id = c.id
+                 WHERE cv.user_id = :user_id
+                   AND 1 - (cv.embedding <=> CAST(:embedding AS vector)) >= :threshold
+                 ORDER BY cv.embedding <=> CAST(:embedding AS vector)
+                LIMIT :limit
+                 """),
+            {
+                "user_id": user_id,
+                "embedding": embedding_str,
+                "limit": limit,
+                "threshold": threshold,
+            }
         )
-        result_search_similar = []
-        for i in result.fetchall() :
-            result_search_similar.append(i[0])
-        return result_search_similar
+        return [row[0] for row in result.fetchall()]
