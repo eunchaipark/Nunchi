@@ -1,6 +1,7 @@
 from fastapi import HTTPException
 
 from app.core.ai_client import AIClient
+from app.core.rag.retriever import Retriever
 from app.core.security import decode_pin_token, decrypt, encrypt
 from app.domains.chat.repository import ChatRepository
 from app.domains.chat.schemas import ChatRequest, ChatResponse
@@ -46,12 +47,14 @@ class ChatService:
         repo: ChatRepository,
         emotion_repo: EmotionRepository,
         notification_repo: NotificationRepository,
-        usage_repo: UsageRepository
+        usage_repo: UsageRepository,
+        db,
     ):
         self.repo = repo
         self.emotion_repo = emotion_repo
         self.notification_repo = notification_repo
         self.usage_repo = usage_repo
+        self.db = db
 
     async def chat(self, user: User, data: ChatRequest) -> ChatResponse:
 
@@ -89,6 +92,19 @@ class ChatService:
                 ai_resp = conv.encrypted_ai_response
             messages.append({"role": "user", "content": content})
             messages.append({"role": "model", "content": ai_resp})
+
+        # RAG 유사대화 검색
+        retriever = Retriever(self.db)
+        similar = await retriever.search_similar(user.id, data.message)
+        if similar :
+            rag_context = "\n".join([
+                f"[과거 대화]: {s}" for s in similar
+                if s not in [m["content"] for m in messages]
+            ])
+            if rag_context:
+                messages.insert(0, {"role": "user", "content": f"참고할 과거 대화:\n{rag_context}"})
+                messages.insert(1,{"role": "model", "content": "네, 과거를 대화를 참고하겟습니다"})
+
         messages.append({"role": "user", "content": data.message})
 
         #  AI 호출
@@ -108,6 +124,13 @@ class ChatService:
             content=encrypt_content,
             fixed_content=encrypted_fixed,
             ai_response=encrypt_ai_response,
+        )
+
+        # 대화 저장후 임베딩 저장 RAG용
+        await retriever.save_embedding(
+            user_id=user.id,
+            conversation_id=conversation.id,
+            content=data.message,
         )
 
         #  감정 점수 저장
