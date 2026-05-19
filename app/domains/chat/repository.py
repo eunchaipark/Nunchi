@@ -25,7 +25,7 @@ class ChatRepository:
         return conversation
 
     async def get_recent_conversations(
-            self, user_id: int, limit: int = 5
+            self, user_id: int, limit: int = 3
     ) -> list[Conversation]:
         result = await self.db.execute(
             select(Conversation)
