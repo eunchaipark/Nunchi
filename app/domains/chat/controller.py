@@ -25,7 +25,7 @@ async def chat(
     emotion_repo = EmotionRepository(db)
     notification_repo = NotificationRepository(db)
     usage_repo = UsageRepository(db)
-    service = ChatService(repo, emotion_repo, notification_repo, usage_repo)
+    service = ChatService(repo, emotion_repo, notification_repo, usage_repo, db)
     return await service.chat(current_user, data)
 
 @router.get("/history", response_model=list[ConversationHistory])
