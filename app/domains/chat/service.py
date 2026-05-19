@@ -96,14 +96,27 @@ class ChatService:
         # RAG 유사대화 검색
         retriever = Retriever(self.db)
         similar = await retriever.search_similar(user.id, data.message)
-        if similar :
+        if similar:
+            decrypted_similar = []
+            for s in similar:
+                try:
+                    decrypted_similar.append(decrypt(s, pin))
+                except Exception:
+                    continue
+
             rag_context = "\n".join([
-                f"[과거 대화]: {s}" for s in similar
+                f"[과거 대화]: {s}" for s in decrypted_similar
                 if s not in [m["content"] for m in messages]
             ])
             if rag_context:
-                messages.insert(0, {"role": "user", "content": f"참고할 과거 대화:\n{rag_context}"})
-                messages.insert(1,{"role": "model", "content": "네, 과거를 대화를 참고하겟습니다"})
+                messages.insert(0, {
+                    "role": "user",
+                    "content": f"참고할 과거 대화:\n{rag_context}"
+                })
+                messages.insert(1, {
+                    "role": "model",
+                    "content": "네, 과거 대화를 참고하겠습니다."
+                })
 
         messages.append({"role": "user", "content": data.message})
 
