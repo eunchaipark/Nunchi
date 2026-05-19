@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS conversation_vectors (
     id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(id) NOT NULL,
     conversation_id INTEGER REFERENCES conversations(id) NOT NULL,
-    embedding vector(768),
+    embedding vector(1024),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
