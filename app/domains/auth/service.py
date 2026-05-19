@@ -8,7 +8,7 @@ from app.core.security import create_pin_token
 from app.domains.auth.repository import AuthRepository
 from app.domains.auth.schemas import LocalRegisterRequest, LocalLoginRequest, UserResponse, TokenResponse, \
     PinSetRequest, DeleteAccountRequest, ChangePasswordRequest, PinVerifyRequest
-from app.domains.user.models import User
+from app.domains.user.models import User, UserPlan
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -44,6 +44,15 @@ class AuthService:
             password_hash=hashed,
             name=data.name,
         )
+        plan = UserPlan(
+            user_id=user.id,
+            plan="free",
+            voice_limit_sec=120,
+            text_limit=5,
+            text_max_length=100,
+        )
+        self.repo.db.add(plan)
+        await self.repo.db.flush()
         return UserResponse.model_validate(user)
 
     async def login(self, data: LocalLoginRequest) -> TokenResponse:
