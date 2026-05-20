@@ -1,88 +1,80 @@
 .chart-empty {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 200px;
-  color: #aaa;
-  font-size: clamp(13px, 3.5vw, 15px);
-  text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+    color: #aaa;
+    font-size: clamp(13px, 3.5vw, 15px);
+    text-align: center;
 }
 
 .chart-container {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .chart-date {
-  font-size: clamp(14px, 3.5vw, 16px);
-  color: #555;
-  font-weight: bold;
+    font-size: clamp(13px, 3.5vw, 15px);
+    color: #888;
 }
 
+/* 위험도 카드 */
 .chart-risk {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 20px;
-  border-radius: 16px;
-  border: 3px solid;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-radius: 14px;
+    border: 1px solid #ddd !important;
+    background-color: #FDFCFB;
+}
+
+.chart-risk-left {
+    display: flex;
+    align-items: center;
 }
 
 .chart-risk-label {
-  font-size: clamp(22px, 6vw, 28px);
-  font-weight: bold;
+    font-size: clamp(20px, 5vw, 24px);
+    font-weight: bold;
+    margin-bottom: 4.5px;
+}
+
+.chart-risk-label.safe    { color: #86a394 !important; }
+.chart-risk-label.warning { color: #fcc092 !important; }
+.chart-risk-label.danger  { color: #ab645e !important; }
+
+.chart-risk-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
 }
 
 .chart-risk-score {
-  font-size: clamp(14px, 3.5vw, 16px);
-  color: #555;
+    font-size: clamp(13px, 3.5vw, 15px);
+    color: #555;
+    font-weight: bold;
 }
 
 .chart-risk-max {
-  font-size: clamp(12px, 3vw, 13px);
-  color: #aaa;
+    font-size: clamp(11px, 2.5vw, 12px);
+    color: #aaa;
 }
 
-.chart-details {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+/* 레이더 차트 클릭 외각선 제거 */
+.recharts-radar-dot,
+.recharts-polar-angle-axis-tick,
+.recharts-radar path:focus,
+.recharts-radar path:active,
+.recharts-surface:focus,
+.recharts-wrapper:focus,
+.recharts-wrapper svg:focus {
+    outline: none !important;
 }
 
-.chart-detail-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.chart-detail-label {
-  font-size: clamp(12px, 3vw, 14px);
-  color: #555;
-  width: 50px;
-  flex-shrink: 0;
-}
-
-.chart-detail-bar-wrap {
-  flex: 1;
-  background-color: #f0f0f0;
-  border-radius: 999px;
-  height: 8px;
-  overflow: hidden;
-}
-
-.chart-detail-bar {
-  height: 100%;
-  background-color: #4A90E2;
-  border-radius: 999px;
-  transition: width 0.5s ease;
-}
-
-.chart-detail-value {
-  font-size: clamp(12px, 3vw, 14px);
-  color: #333;
-  width: 24px;
-  text-align: right;
-  flex-shrink: 0;
+svg:focus, svg *:focus {
+    outline: none !important;
 }
