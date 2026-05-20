@@ -44,20 +44,17 @@ async def set_pin(
     return await service.set_pin(current_user, data)
 
 
-@router.delete("/me")
-async def delete_account(
-    data: DeleteAccountRequest,
+@router.get("/me", response_model=UserResponse)
+async def get_me(
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
 ):
-    repo = AuthRepository(db)
-    service = AuthService(repo)
-    return await service.delete_account(current_user, data)
+    return UserResponse.model_validate(current_user)
 
-@router.get("/me/password")
+
+@router.patch("/me/password")
 async def change_password(
-        data:ChangePasswordRequest,
-        current_user:User = Depends(get_current_user),
+        data: ChangePasswordRequest,
+        current_user: User = Depends(get_current_user),
         db: AsyncSession = Depends(get_db)
 ):
     repo = AuthRepository(db)
