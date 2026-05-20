@@ -1,0 +1,128 @@
+.main-container {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.main-box {
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  padding: 24px 20px 80px 20px;
+  gap: 16px;
+}
+
+.main-header {
+  margin-top: 16px;
+}
+
+.main-date {
+  font-size: clamp(12px, 3vw, 14px);
+  color: #888;
+}
+
+.main-greeting {
+  font-size: clamp(18px, 5vw, 22px);
+  margin-top: 4px;
+}
+
+.main-emotion-card {
+  background-color: #f8f9ff;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-height: 200px;
+  justify-content: center;
+}
+
+.main-emotion-label {
+  font-size: clamp(13px, 3.5vw, 15px);
+  color: #555;
+}
+
+.main-emotion-circle {
+  width: clamp(100px, 25vw, 130px);
+  height: clamp(100px, 25vw, 130px);
+  border-radius: 50%;
+  border: 4px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.main-emotion-status {
+  font-size: clamp(18px, 5vw, 22px);
+  font-weight: bold;
+}
+
+.main-emotion-score {
+  font-size: clamp(13px, 3.5vw, 15px);
+  color: #555;
+}
+
+.main-emotion-details {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.main-emotion-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(13px, 3.5vw, 15px);
+  color: #444;
+}
+
+.main-emotion-empty {
+  color: #aaa;
+  font-size: clamp(13px, 3.5vw, 15px);
+  text-align: center;
+}
+
+.main-emotion-loading {
+  color: #aaa;
+  font-size: clamp(13px, 3.5vw, 15px);
+}
+
+.main-usage {
+  background-color: #f0f0f0;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-around;
+}
+
+.main-usage-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(12px, 3vw, 14px);
+  color: #555;
+}
+
+.main-chat-button {
+  width: 100%;
+  padding: clamp(16px, 4vw, 20px);
+  background-color: #4A90E2;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-size: clamp(15px, 4vw, 18px);
+  cursor: pointer;
+  margin-top: auto;
+}
+
+.main-chat-button:active {
+  background-color: #357abd;
+}

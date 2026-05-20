@@ -1,0 +1,84 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.login-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: white;
+  padding: 40px 24px;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  gap: 12px;
+}
+
+.login-title {
+  font-size: clamp(28px, 8vw, 40px);
+  margin: 40px 0 4px 0;
+}
+
+.login-subtitle {
+  color: #888;
+  margin: 0 0 24px 0;
+  font-size: clamp(13px, 3.5vw, 16px);
+}
+
+.login-input {
+  width: 100%;
+  padding: clamp(12px, 3vw, 16px);
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font-size: clamp(14px, 4vw, 17px);
+  outline: none;
+}
+
+.login-input:focus {
+  border-color: #4A90E2;
+}
+
+.login-button {
+  width: 100%;
+  padding: clamp(14px, 3.5vw, 18px);
+  background-color: #4A90E2;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: clamp(14px, 4vw, 17px);
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.login-button:active {
+  background-color: #357abd;
+}
+
+.kakao-button {
+  width: 100%;
+  padding: clamp(14px, 3.5vw, 18px);
+  background-color: #FEE500;
+  color: #333;
+  border: none;
+  border-radius: 10px;
+  font-size: clamp(14px, 4vw, 17px);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.login-error {
+  color: red;
+  font-size: clamp(12px, 3vw, 14px);
+  width: 100%;
+}
+
+.login-link {
+  color: #4A90E2;
+  font-size: clamp(13px, 3.5vw, 15px);
+  margin-top: 8px;
+  text-decoration: none;
+}
