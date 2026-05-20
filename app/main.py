@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
 from app.core.database import engine
 from app.domains.auth.controller import router as auth_router
 from app.domains.chat.controller import router as chat_router
@@ -28,6 +30,16 @@ app.include_router(emotion_router)
 app.include_router(notification_router)
 
 app.include_router(usage_router)
+
+# CORS 설정
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 
 @app.get("/")
