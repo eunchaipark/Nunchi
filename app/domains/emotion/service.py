@@ -47,3 +47,7 @@ class EmotionService:
             overall_risk=risk,
             status=status
         )
+
+    async def get_range(self, user_id: int, start_date: date, end_date: date) -> list[EmotionReportResponse]:
+        result = await self.repo.get_range_average(user_id, start_date, end_date)
+        return [EmotionReportResponse(**row) for row in result]
