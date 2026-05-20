@@ -98,3 +98,79 @@ class EmotionRepository:
             }
             for row in rows
         ]
+
+    async def get_recent_day(self, user_id: int) -> dict | None:
+        result = await self.db.execute(
+            text("""
+                 SELECT
+                     DATE (recorded_at) as date, AVG (overall_risk) as avg_overall_risk, AVG (loneliness) as avg_loneliness, AVG (anxiety) as avg_anxiety, AVG (depression) as avg_depression, AVG (vitality) as avg_vitality, AVG (connection) as avg_connection, AVG (hope) as avg_hope
+                 FROM emotion_logs
+                 WHERE user_id = :user_id
+                   AND DATE (recorded_at)
+                     < CURRENT_DATE
+                 GROUP BY DATE (recorded_at)
+                 ORDER BY DATE (recorded_at) DESC
+                     LIMIT 1
+                 """),
+            {"user_id": user_id}
+        )
+        row = result.fetchone()
+        if not row or row.avg_overall_risk is None:
+            return None
+        return {
+            "date": str(row.date),
+            "avg_overall_risk": round(row.avg_overall_risk, 2),
+            "avg_loneliness": round(row.avg_loneliness, 2),
+            "avg_anxiety": round(row.avg_anxiety, 2),
+            "avg_depression": round(row.avg_depression, 2),
+            "avg_vitality": round(row.avg_vitality, 2),
+            "avg_connection": round(row.avg_connection, 2),
+            "avg_hope": round(row.avg_hope, 2),
+        }
+
+    async def get_weekly_summary(self, user_id: int) -> dict | None:
+        result = await self.db.execute(
+            text("""
+                 SELECT
+                     DATE (recorded_at) as date, AVG (overall_risk) as avg_overall_risk, AVG (loneliness) as avg_loneliness, AVG (anxiety) as avg_anxiety, AVG (depression) as avg_depression, AVG (vitality) as avg_vitality, AVG (connection) as avg_connection, AVG (hope) as avg_hope
+                 FROM emotion_logs
+                 WHERE user_id = :user_id
+                   AND DATE (recorded_at) >= CURRENT_DATE - INTERVAL '7 days'
+                 GROUP BY DATE (recorded_at)
+                 ORDER BY DATE (recorded_at) ASC
+                 """),
+            {"user_id": user_id}
+        )
+        rows = result.fetchall()
+        if not rows:
+            return None
+
+        risks = [row.avg_overall_risk for row in rows]
+        worst_day = rows[risks.index(max(risks))]
+
+        # 감정별 평균
+        emotion_avgs = {
+            "loneliness": round(sum(r.avg_loneliness for r in rows) / len(rows), 2),
+            "anxiety": round(sum(r.avg_anxiety for r in rows) / len(rows), 2),
+            "depression": round(sum(r.avg_depression for r in rows) / len(rows), 2),
+            "vitality": round(sum(r.avg_vitality for r in rows) / len(rows), 2),
+            "connection": round(sum(r.avg_connection for r in rows) / len(rows), 2),
+            "hope": round(sum(r.avg_hope for r in rows) / len(rows), 2),
+        }
+
+        # 가장 높은 감정
+        top_emotion = max(emotion_avgs, key=emotion_avgs.get)
+        emotion_labels = {
+            "loneliness": "외로움", "anxiety": "불안",
+            "depression": "우울", "vitality": "활력",
+            "connection": "유대감", "hope": "희망"
+        }
+
+        return {
+            "avg_overall_risk": round(sum(risks) / len(risks), 2),
+            "worst_day": str(worst_day.date),
+            "worst_risk": round(max(risks), 2),
+            "top_emotion": emotion_labels[top_emotion],
+            "top_emotion_value": emotion_avgs[top_emotion],
+            "total_days": len(rows),
+        }
