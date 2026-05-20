@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, text
 from datetime import date
 from app.domains.emotion.models import EmotionLog
 
@@ -66,3 +66,35 @@ class EmotionRepository:
         negative = (scores.get("loneliness", 0) + scores.get("anxiety", 0) + scores.get("depression", 0)) / 3
         positive = (scores.get("vitality", 0) + scores.get("connection", 0) + scores.get("hope", 0)) / 3
         return round((negative * 0.7) + ((10 - positive) * 0.3), 2)
+
+    async def get_range_average(self, user_id: int, start_date: date, end_date: date) -> list[dict]:
+        result = await self.db.execute(
+            text("""
+                 SELECT DATE (recorded_at) as date, AVG (overall_risk) as avg_overall_risk, AVG (loneliness) as avg_loneliness, AVG (anxiety) as avg_anxiety, AVG (depression) as avg_depression, AVG (vitality) as avg_vitality, AVG (connection) as avg_connection, AVG (hope) as avg_hope
+                 FROM emotion_logs
+                 WHERE user_id = :user_id
+                   AND DATE (recorded_at) BETWEEN :start_date
+                   AND :end_date
+                 GROUP BY DATE (recorded_at)
+                 ORDER BY DATE (recorded_at) ASC
+                 """),
+            {
+                "user_id": user_id,
+                "start_date": start_date,
+                "end_date": end_date,
+            }
+        )
+        rows = result.fetchall()
+        return [
+            {
+                "date": str(row.date),
+                "avg_overall_risk": round(row.avg_overall_risk, 2),
+                "avg_loneliness": round(row.avg_loneliness, 2),
+                "avg_anxiety": round(row.avg_anxiety, 2),
+                "avg_depression": round(row.avg_depression, 2),
+                "avg_vitality": round(row.avg_vitality, 2),
+                "avg_connection": round(row.avg_connection, 2),
+                "avg_hope": round(row.avg_hope, 2),
+            }
+            for row in rows
+        ]
