@@ -3,6 +3,8 @@ import { useNavigate, Link } from 'react-router-dom'
 import { login } from '../api/auth'
 import useAuthStore from '../store/authStore'
 import '../styles/LoginPage.css'
+import NunchiLogo from '../images/Nunchi.svg'
+import KaKaoLogin from '../images/kakao_login.svg'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -30,8 +32,10 @@ export default function LoginPage() {
   return (
     <div className="login-container">
       <div className="login-box">
-        <h1 className="login-title">👁️ 눈치</h1>
-        <p className="login-subtitle">AI 말벗 서비스</p>
+        <h1 className="login-title">
+          <img src={NunchiLogo} alt="눈치 로고" style={{ width: '100%', height: 'auto', margin: 8 }} />
+        </h1>
+        <p className="login-subtitle">로그인</p>
 
         <input
           className="login-input"
@@ -59,13 +63,13 @@ export default function LoginPage() {
           {loading ? '로그인 중...' : '로그인'}
         </button>
 
-        <button className="kakao-button" disabled>
-          카카오로 로그인 (준비중)
-        </button>
-
         <Link to="/register" className="login-link">
           회원가입
         </Link>
+
+        <button className="kakao-button" disabled>
+          <img src={KaKaoLogin} alt="카카오 로그인" className="kakao-img"/>
+        </button>
       </div>
     </div>
   )

@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  background-color: white;
+  background-color: #F7F5F2;
   padding: 40px 24px;
   width: 100%;
   max-width: 480px;
@@ -20,22 +20,32 @@
 
 .login-title {
   font-size: clamp(28px, 8vw, 40px);
-  margin: 40px 0 4px 0;
+  margin: 70px 0 45px 0;
 }
 
 .login-subtitle {
-  color: #888;
+  color: #7D756D;
   margin: 0 0 24px 0;
-  font-size: clamp(13px, 3.5vw, 16px);
+  font-size: 32px;
+  font-family: 'Kodchasan', sans-serif;
+  font-weight: bold;
 }
 
 .login-input {
-  width: 100%;
-  padding: clamp(12px, 3vw, 16px);
-  border-radius: 10px;
+  width: 90%;
+  padding: clamp(18px, 3vw, 16px);
+  border-radius: 20px;
   border: 1px solid #ddd;
   font-size: clamp(14px, 4vw, 17px);
-  outline: none;
+  outline-color: #7D756D;
+  color: #000000;
+  font-family: 'Kodchasan', sans-serif;
+  background-color: #ffffff;
+  font-weight: normal;
+}
+
+.login-input::placeholder {
+  color: #a0a0a0;
 }
 
 .login-input:focus {
@@ -43,31 +53,19 @@
 }
 
 .login-button {
-  width: 100%;
+  width: 90%;
   padding: clamp(14px, 3.5vw, 18px);
-  background-color: #4A90E2;
+  background-color: #7D756D;
   color: white;
   border: none;
-  border-radius: 10px;
+  border-radius: 20px;
   font-size: clamp(14px, 4vw, 17px);
   cursor: pointer;
-  margin-top: 8px;
+  margin-top: 20px;
 }
 
 .login-button:active {
   background-color: #357abd;
-}
-
-.kakao-button {
-  width: 100%;
-  padding: clamp(14px, 3.5vw, 18px);
-  background-color: #FEE500;
-  color: #333;
-  border: none;
-  border-radius: 10px;
-  font-size: clamp(14px, 4vw, 17px);
-  cursor: not-allowed;
-  opacity: 0.6;
 }
 
 .login-error {
@@ -76,9 +74,39 @@
   width: 100%;
 }
 
+.kakao-button {
+  background-color: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  cursor: pointer;
+  width: 90%;
+  height: 50px;
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.kakao-button:disabled {
+  border: none;
+  outline: none;
+}
+
+.kakao-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+}
+
 .login-link {
-  color: #4A90E2;
-  font-size: clamp(13px, 3.5vw, 15px);
-  margin-top: 8px;
+  color: #7D756D;
+  font-size: 16px;
+  margin-top: 15px;
+  margin-bottom: 30px;
   text-decoration: none;
+  font-family: 'Kodchasan', sans-serif;
+  font-weight: 480;
 }
