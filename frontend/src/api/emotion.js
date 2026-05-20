@@ -9,7 +9,9 @@ export const getRisk = (userId) =>
     API.get(`/emotion/${userId}/risk`)
 
 export const getEmotionRange = (userId, startDate, endDate) =>
-    API.get(`/emotion/${userId}/range`, {params: {startDate: startDate, endDate: endDate},})
+    API.get(`/emotion/${userId}/range`, {
+        params: {start_date: startDate, end_date: endDate}
+    })
 
 
 export const getRecentDay = (userId) =>

@@ -6,7 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.domains.emotion.repository import EmotionRepository
-from app.domains.emotion.schemas import EmotionReportResponse, RiskResponse, RecentDayResponse, WeeklySummaryResponse
+from app.domains.emotion.schemas import EmotionReportResponse, RiskResponse, RecentDayResponse, WeeklySummaryResponse, \
+    EmotionRangeResponse
 from app.domains.emotion.service import EmotionService
 from app.domains.user.models import User
 
@@ -36,7 +37,7 @@ async def get_risk(
     return await service.get_risk(user_id)
 
 
-@router.post("/{user_id}/range", response_model=list[EmotionReportResponse])
+@router.get("/{user_id}/range", response_model=list[EmotionRangeResponse])
 async def get_range(
         user_id: int,
         start_date: date,

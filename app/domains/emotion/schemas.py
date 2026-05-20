@@ -39,12 +39,8 @@ class RiskResponse(BaseModel):
 class EmotionRangeResponse(BaseModel):
     date: str
     avg_overall_risk: float
-    avg_loneliness: float
-    avg_anxiety: float
-    avg_depression: float
-    avg_vitality: float
-    avg_connection: float
-    avg_hope: float
+    negative_score: float
+    positive_score: float
 
 
 class RecentDayResponse(BaseModel):

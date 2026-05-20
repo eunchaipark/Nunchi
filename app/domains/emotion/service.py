@@ -1,7 +1,8 @@
 from datetime import date
 from fastapi import HTTPException
 from app.domains.emotion.repository import EmotionRepository
-from app.domains.emotion.schemas import EmotionReportResponse, RiskResponse, RecentDayResponse, WeeklySummaryResponse
+from app.domains.emotion.schemas import EmotionReportResponse, RiskResponse, RecentDayResponse, WeeklySummaryResponse, \
+    EmotionRangeResponse
 
 
 class EmotionService:
@@ -48,9 +49,9 @@ class EmotionService:
             status=status
         )
 
-    async def get_range(self, user_id: int, start_date: date, end_date: date) -> list[EmotionReportResponse]:
+    async def get_range(self, user_id: int, start_date: date, end_date: date) -> list[EmotionRangeResponse]:
         result = await self.repo.get_range_average(user_id, start_date, end_date)
-        return [EmotionReportResponse(**row) for row in result]
+        return [EmotionRangeResponse(**row) for row in result]
 
     async def get_recent_day(self, user_id: int) -> RecentDayResponse | None:
         result = await self.repo.get_recent_day(user_id)

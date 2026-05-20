@@ -10,7 +10,6 @@ import {
     XAxis,
     YAxis,
     CartesianGrid,
-    Legend,
 } from 'recharts'
 import '../styles/EmotionChart.css'
 
@@ -53,16 +52,14 @@ export default function EmotionChart({emotion, emotionRange, date}) {
                                 backgroundColor: '#F7F5F2',
                                 border: '1px solid #E0DDD9',
                                 borderRadius: 10,
+                                fontSize: '12px',
                             }}
+                            labelFormatter={(d) => ` ${d}`}
+                            formatter={(value, name) => [`${value}점`, name]}
                         />
-                        <Legend/>
                         <Line type="monotone" dataKey="avg_overall_risk" name="위험도" stroke="#C0392B" strokeWidth={2} dot={true}/>
-                        <Line type="monotone" dataKey="avg_loneliness" name="외로움" stroke="#8884d8" strokeWidth={1.5} dot={false}/>
-                        <Line type="monotone" dataKey="avg_anxiety" name="불안" stroke="#E67E22" strokeWidth={1.5} dot={false}/>
-                        <Line type="monotone" dataKey="avg_depression" name="우울" stroke="#5B6ABF" strokeWidth={1.5} dot={false}/>
-                        <Line type="monotone" dataKey="avg_vitality" name="활력" stroke="#27AE60" strokeWidth={1.5} dot={false}/>
-                        <Line type="monotone" dataKey="avg_connection" name="유대감" stroke="#16A085" strokeWidth={1.5} dot={false}/>
-                        <Line type="monotone" dataKey="avg_hope" name="희망" stroke="#D98CA0" strokeWidth={1.5} dot={false}/>
+                        <Line type="monotone" dataKey="negative_score" name="부정" stroke="#8884d8" strokeWidth={1.5} dot={false}/>
+                        <Line type="monotone" dataKey="positive_score" name="긍정" stroke="#27AE60" strokeWidth={1.5} dot={false}/>
                     </LineChart>
                 </ResponsiveContainer>
             </div>

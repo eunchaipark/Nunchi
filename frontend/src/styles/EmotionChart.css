@@ -17,6 +17,8 @@
 .chart-date {
     font-size: clamp(13px, 3.5vw, 15px);
     color: #888;
+    margin-left: 5px;
+    margin-top: 22px;
 }
 
 /* 위험도 카드 */
@@ -42,9 +44,17 @@
     margin-bottom: 4.5px;
 }
 
-.chart-risk-label.safe    { color: #86a394 !important; }
-.chart-risk-label.warning { color: #fcc092 !important; }
-.chart-risk-label.danger  { color: #ab645e !important; }
+.chart-risk-label.safe {
+    color: #86a394 !important;
+}
+
+.chart-risk-label.warning {
+    color: #fcc092 !important;
+}
+
+.chart-risk-label.danger {
+    color: #ab645e !important;
+}
 
 .chart-risk-right {
     display: flex;
@@ -77,4 +87,27 @@
 
 svg:focus, svg *:focus {
     outline: none !important;
+}
+
+
+.recharts-surface {
+    margin-left: -28px;
+}
+
+.recharts-legend-icon,
+.recharts-surface {
+    display: none;
+}
+
+.recharts-default-legend {
+    padding: 0px;
+    margin: 0px;
+    margin-top: -34px;
+    font-size: 15px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.recharts-legend-wrapper {
+
 }

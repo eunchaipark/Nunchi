@@ -70,7 +70,8 @@ class EmotionRepository:
     async def get_range_average(self, user_id: int, start_date: date, end_date: date) -> list[dict]:
         result = await self.db.execute(
             text("""
-                 SELECT DATE (recorded_at) as date, AVG (overall_risk) as avg_overall_risk, AVG (loneliness) as avg_loneliness, AVG (anxiety) as avg_anxiety, AVG (depression) as avg_depression, AVG (vitality) as avg_vitality, AVG (connection) as avg_connection, AVG (hope) as avg_hope
+                 SELECT
+                     DATE (recorded_at) as date, AVG (overall_risk) as avg_overall_risk, AVG ((loneliness + anxiety + depression) / 3.0) as negative_score, AVG ((vitality + connection + hope) / 3.0) as positive_score
                  FROM emotion_logs
                  WHERE user_id = :user_id
                    AND DATE (recorded_at) BETWEEN :start_date
@@ -78,23 +79,15 @@ class EmotionRepository:
                  GROUP BY DATE (recorded_at)
                  ORDER BY DATE (recorded_at) ASC
                  """),
-            {
-                "user_id": user_id,
-                "start_date": start_date,
-                "end_date": end_date,
-            }
+            {"user_id": user_id, "start_date": start_date, "end_date": end_date}
         )
         rows = result.fetchall()
         return [
             {
                 "date": str(row.date),
                 "avg_overall_risk": round(row.avg_overall_risk, 2),
-                "avg_loneliness": round(row.avg_loneliness, 2),
-                "avg_anxiety": round(row.avg_anxiety, 2),
-                "avg_depression": round(row.avg_depression, 2),
-                "avg_vitality": round(row.avg_vitality, 2),
-                "avg_connection": round(row.avg_connection, 2),
-                "avg_hope": round(row.avg_hope, 2),
+                "negative_score": round(row.negative_score, 2),
+                "positive_score": round(row.positive_score, 2),
             }
             for row in rows
         ]
