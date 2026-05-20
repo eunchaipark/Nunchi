@@ -67,7 +67,7 @@ export default function MainPage() {
         <div className="main-header">
           <p className="main-date">{today}</p>
           <h2 className="main-greeting">
-            {user?.name || ''}님, 안녕하세요 👋
+            {user?.name || ''}님, 안녕하세요
           </h2>
         </div>
 
@@ -145,7 +145,7 @@ export default function MainPage() {
           className="main-chat-button"
           onClick={() => setShowChat(true)}
         >
-          오늘의 대화 시작하기 💬
+          오늘의 대화 시작하기
         </button>
 
       </div>
