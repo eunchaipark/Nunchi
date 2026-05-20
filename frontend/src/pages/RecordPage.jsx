@@ -1,166 +1,220 @@
-import { useState, useEffect } from 'react'
+import {useState, useEffect} from 'react'
 import useAuthStore from '../store/authStore'
-import { getMe } from '../api/auth'
-import { getChatHistory } from '../api/chat'
-import { getDailyEmotion } from '../api/emotion'
+import {getMe} from '../api/auth'
+import {getChatHistory} from '../api/chat'
+import {getDailyEmotion, getEmotionRange} from '../api/emotion'
 import BottomNav from '../components/BottomNav'
 import EmotionChart from '../components/EmotionChart'
 import '../styles/RecordPage.css'
 
 export default function RecordPage() {
-  const pinToken = useAuthStore((state) => state.pinToken)
+    const pinToken = useAuthStore((state) => state.pinToken)
 
-  const [user, setUser] = useState(null)
-  const [tab, setTab] = useState('chat')
-  const [selectedDate, setSelectedDate] = useState('')
-  const [chatHistory, setChatHistory] = useState([])
-  const [emotion, setEmotion] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+    const [user, setUser] = useState(null)
+    const [tab, setTab] = useState('chat')
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await getMe()
-        setUser(res.data)
-      } catch (e) {
-        console.error(e)
-      }
-    }
-    fetchUser()
-  }, [])
+    // 대화 기록
+    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
+    const [chatHistory, setChatHistory] = useState([])
 
-  const handleDateSelect = async (date) => {
-    setSelectedDate(date)
-    setError('')
-    setChatHistory([])
-    setEmotion(null)
-    setLoading(true)
+    // 감정 그래프
+    const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0])
+    const [endDate, setEndDate] = useState('')
+    const [emotion, setEmotion] = useState(null)
+    const [emotionRange, setEmotionRange] = useState([])
 
-    try {
-      if (tab === 'chat') {
-        const res = await getChatHistory(pinToken)
-        const filtered = res.data.filter(conv =>
-          conv.created_at.startsWith(date)
-        ).reverse()
-        if (filtered.length === 0) {
-          setError('해당 날짜의 대화가 없어요')
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState('')
+
+    const today = new Date().toISOString().split('T')[0]
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const res = await getMe()
+                setUser(res.data)
+            } catch (e) {
+                console.error(e)
+            }
         }
-        setChatHistory(filtered)
-      } else {
+        fetchUser()
+    }, [])
+
+    // 오늘 대화 기록 기본 로드
+    useEffect(() => {
+        if (tab === 'chat') {
+            fetchChatHistory(today)
+        }
+    }, [tab])
+
+    const fetchChatHistory = async (date) => {
+        setError('')
+        setChatHistory([])
+        setLoading(true)
+        try {
+            const res = await getChatHistory(pinToken)
+            const filtered = res.data
+                .filter(conv => {
+                    const localDate = new Date(conv.created_at + 'Z').toLocaleDateString('ko-KR', {
+                        timeZone: 'Asia/Seoul'
+                    })
+                    const targetDate = new Date(date).toLocaleDateString('ko-KR', {
+                        timeZone: 'Asia/Seoul'
+                    })
+                    return localDate === targetDate
+                })
+                .reverse()
+            if (filtered.length === 0) setError('해당 날짜의 대화가 없어요')
+            setChatHistory(filtered)
+        } catch (e) {
+            setError('대화 기록을 불러오지 못했어요')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchEmotion = async () => {
         if (!user) return
-        const res = await getDailyEmotion(user.id, date)
-        setEmotion(res.data)
-      }
-    } catch (e) {
-      setError('해당 날짜의 데이터가 없어요')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // 탭 변경 시 날짜 다시 조회
-  const handleTabChange = async (newTab) => {
-    setTab(newTab)
-    setError('')
-    setChatHistory([])
-    setEmotion(null)
-    if (selectedDate) {
-      setLoading(true)
-      try {
-        if (newTab === 'chat') {
-          const res = await getChatHistory(pinToken)
-          const filtered = res.data.filter(conv =>
-            conv.created_at.startsWith(selectedDate)
-          ).reverse()
-          if (filtered.length === 0) {
-            setError('해당 날짜의 대화가 없어요')
-          }
-          setChatHistory(filtered)
-        } else {
-          if (!user) return
-          const res = await getDailyEmotion(user.id, selectedDate)
-          setEmotion(res.data)
+        setError('')
+        setEmotion(null)
+        setEmotionRange([])
+        setLoading(true)
+        try {
+            if (endDate && endDate !== startDate) {
+                // 날짜 범위 → 선 그래프
+                const res = await getEmotionRange(user.id, startDate, endDate)
+                setEmotionRange(res.data)
+            } else {
+                // 날짜 1개 → 레이더 차트
+                const res = await getDailyEmotion(user.id, startDate)
+                setEmotion(res.data)
+            }
+        } catch (e) {
+            setError('감정 데이터가 없어요')
+        } finally {
+            setLoading(false)
         }
-      } catch (e) {
-        setError('해당 날짜의 데이터가 없어요')
-      } finally {
-        setLoading(false)
-      }
     }
-  }
 
-  return (
-    <div className="record-container">
-      <div className="record-box">
+    const handleTabChange = (newTab) => {
+        setTab(newTab)
+        setError('')
+        if (newTab === 'chat') {
+            fetchChatHistory(selectedDate)
+        }
+    }
 
-        <div className="record-header">
-          <h2 className="record-title">기록</h2>
-        </div>
+    return (
+        <div className="record-container">
+            <div className="record-box">
 
-        <div className="record-tabs">
-          <button
-            className={`record-tab ${tab === 'chat' ? 'active' : ''}`}
-            onClick={() => handleTabChange('chat')}
-          >
-            대화 기록
-          </button>
-          <button
-            className={`record-tab ${tab === 'emotion' ? 'active' : ''}`}
-            onClick={() => handleTabChange('emotion')}
-          >
-            감정 그래프
-          </button>
-        </div>
-
-        <div className="record-date-picker">
-          <label className="record-date-label">날짜 선택</label>
-          <input
-            className="record-date-input"
-            type="date"
-            value={selectedDate}
-            onChange={(e) => handleDateSelect(e.target.value)}
-            max={new Date().toISOString().split('T')[0]}
-          />
-        </div>
-
-        <div className="record-content">
-          {loading && <p className="record-loading">불러오는 중...</p>}
-          {error && <p className="record-error">{error}</p>}
-
-          {tab === 'chat' && !loading && (
-            <>
-              {chatHistory.map((conv, i) => (
-                <div key={i} className="record-conversation">
-                  <div className="record-bubble user">
-                    {conv.content}
-                  </div>
-                  {conv.fixed_content && conv.fixed_content !== conv.content && (
-                    <div className="record-fixed">
-                      교정: {conv.fixed_content}
-                    </div>
-                  )}
-                  <div className="record-bubble ai">
-                    {conv.ai_response}
-                  </div>
-                  <p className="record-time">
-                    {new Date(conv.created_at).toLocaleTimeString('ko-KR', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </p>
+                <div className="record-header">
+                    <h2 className="record-title">기록</h2>
                 </div>
-              ))}
-            </>
-          )}
 
-          {tab === 'emotion' && !loading && (
-            <EmotionChart emotion={emotion} date={selectedDate} />
-          )}
+                <div className="record-tabs">
+                    <button
+                        className={`record-tab ${tab === 'chat' ? 'active' : ''}`}
+                        onClick={() => handleTabChange('chat')}
+                    >
+                        대화 기록
+                    </button>
+                    <button
+                        className={`record-tab ${tab === 'emotion' ? 'active' : ''}`}
+                        onClick={() => handleTabChange('emotion')}
+                    >
+                        감정 그래프
+                    </button>
+                </div>
+
+                {/* 대화 기록 탭 */}
+                {tab === 'chat' && (
+                    <>
+                        <div className="record-date-picker">
+                            <label className="record-date-label">날짜 선택</label>
+                            <input
+                                className="record-date-input"
+                                type="date"
+                                value={selectedDate}
+                                onChange={(e) => {
+                                    setSelectedDate(e.target.value)
+                                    fetchChatHistory(e.target.value)
+                                }}
+                                max={today}
+                            />
+                        </div>
+
+                        <div className="record-content">
+                            {loading && <p className="record-loading">불러오는 중...</p>}
+                            {error && <p className="record-error">{error}</p>}
+                            {!loading && chatHistory.map((conv, i) => (
+                                <div key={i} className="record-conversation">
+                                    <div className="record-bubble user">{conv.content}</div>
+                                    {conv.fixed_content && conv.fixed_content !== conv.content && (
+                                        <div className="record-fixed">교정: {conv.fixed_content}</div>
+                                    )}
+                                    <div className="record-bubble ai">{conv.ai_response}</div>
+                                    <p className="record-time">
+                                        {new Date(conv.created_at + 'Z').toLocaleTimeString('ko-KR', {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                        })}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </>
+                )}
+
+                {/* 감정 그래프 탭 */}
+                {tab === 'emotion' && (
+                    <>
+                        <div className="record-date-range">
+                            <div className="record-date-picker">
+                                <label className="record-date-label">시작 날짜</label>
+                                <input
+                                    className="record-date-input"
+                                    type="date"
+                                    value={startDate}
+                                    onChange={(e) => setStartDate(e.target.value)}
+                                    max={today}
+                                />
+                            </div>
+                            <div className="record-date-picker">
+                                <label className="record-date-label">종료 날짜 (선택)</label>
+                                <input
+                                    className="record-date-input"
+                                    type="date"
+                                    value={endDate}
+                                    onChange={(e) => setEndDate(e.target.value)}
+                                    min={startDate}
+                                    max={today}
+                                />
+                            </div>
+                            <button
+                                className="record-emotion-btn"
+                                onClick={fetchEmotion}
+                            >
+                                조회
+                            </button>
+                        </div>
+
+                        <div className="record-content">
+                            {loading && <p className="record-loading">불러오는 중...</p>}
+                            {error && <p className="record-error">{error}</p>}
+                            {!loading && (
+                                <EmotionChart
+                                    emotion={emotion}
+                                    emotionRange={emotionRange}
+                                    date={startDate}
+                                />
+                            )}
+                        </div>
+                    </>
+                )}
+
+            </div>
+            <BottomNav active="record"/>
         </div>
-
-      </div>
-      <BottomNav active="record" />
-    </div>
-  )
+    )
 }
