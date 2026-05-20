@@ -34,3 +34,13 @@ class RiskResponse(BaseModel):
     user_id: int
     overall_risk: float
     status: str
+
+class EmotionRangeResponse(BaseModel):
+    date: str
+    avg_overall_risk: float
+    avg_loneliness: float
+    avg_anxiety: float
+    avg_depression: float
+    avg_vitality: float
+    avg_connection: float
+    avg_hope: float
