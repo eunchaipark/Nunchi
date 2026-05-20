@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  background-color: white;
+  background-color: #F7F5F2;
   padding: 40px 24px;
   width: 100%;
   max-width: 480px;
@@ -37,18 +37,18 @@
   width: clamp(16px, 4vw, 20px);
   height: clamp(16px, 4vw, 20px);
   border-radius: 50%;
-  border: 2px solid #4A90E2;
+  border: 2px solid #7D756D;
   background-color: white;
   transition: background-color 0.1s;
 }
 
 .pin-dot.filled {
-  background-color: #4A90E2;
+  background-color: #7D756D;
 }
 
 .pin-error {
   color: red;
-  font-size: clamp(12px, 3vw, 14px);
+  font-size: 20px;
 }
 
 .pin-keypad {
@@ -64,7 +64,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   border: none;
-  background-color: #f0f0f0;
+  background-color: #f1eeea;
   font-size: clamp(20px, 5vw, 26px);
   cursor: pointer;
   transition: background-color 0.1s;
@@ -80,15 +80,15 @@
 }
 
 .pin-key.delete {
-  background-color: #f0f0f0;
+  background-color: #f1eeea;
   font-size: clamp(16px, 4vw, 20px);
 }
 
 .pin-logout {
-  color: #888;
+  color: #7D756D;
   background: none;
   border: none;
-  font-size: clamp(13px, 3.5vw, 15px);
+  font-size: 15px;
   cursor: pointer;
   margin-top: auto;
   padding: 16px;
