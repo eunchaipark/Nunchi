@@ -34,3 +34,16 @@ async def get_risk(
     repo = EmotionRepository(db)
     service = EmotionService(repo)
     return await service.get_risk(user_id)
+
+
+@router.post("/{user_id}/range", response_model=list[EmotionReportResponse])
+async def get_range(
+        user_id: int,
+        start_date: date,
+        end_date: date,
+        current_user: User = Depends(get_current_user),
+        db: AsyncSession = Depends(get_db)
+):
+    repo = EmotionRepository(db)
+    service = EmotionService(repo)
+    return await service.get_range(user_id, start_date, end_date)
