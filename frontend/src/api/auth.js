@@ -13,6 +13,18 @@ API.interceptors.request.use((config) => {
   return config
 })
 
+// 401 에러 시 자동 로그아웃 + 로그인 페이지로
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token')
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  }
+)
+
 export const register = (email, password, name) =>
   API.post('/auth/register', { email, password, name })
 
