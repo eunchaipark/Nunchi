@@ -7,3 +7,6 @@ export const getDailyEmotion = (userId, date) =>
 
 export const getRisk = (userId) =>
   API.get(`/emotion/${userId}/risk`)
+
+export const getEmotionRange = (userId, startDate, endDate) =>
+    API.get(`/emotion/${userId}/range`,{params: {startDate: startDate, endDate: endDate},})
