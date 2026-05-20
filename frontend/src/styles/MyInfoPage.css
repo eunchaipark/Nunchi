@@ -1,180 +1,201 @@
 .myinfo-loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  color: #aaa;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #aaa;
 }
 
 .myinfo-container {
-  display: flex;
-  justify-content: center;
-  min-height: 100vh;
-  background-color: #f5f5f5;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    background-color: #f5f5f5;
 }
 
 .myinfo-box {
-  display: flex;
-  flex-direction: column;
-  background-color: white;
-  width: 100%;
-  max-width: 480px;
-  min-height: 100vh;
-  padding: 24px 20px 80px 20px;
-  gap: 16px;
+    display: flex;
+    flex-direction: column;
+    background-color: #F7F5F2;
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    padding: 24px 20px 80px 20px;
+    gap: 16px;
 }
 
 .myinfo-header {
-  margin-top: 16px;
+    margin-top: 16px;
 }
 
 .myinfo-title {
-  font-size: clamp(20px, 5vw, 24px);
+    font-size: 22px;
+    color: #7D756D;
+    margin-left: 5px;
+    font-family: 'Kodchasan', sans-serif;
 }
 
 .myinfo-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  background-color: #f8f9ff;
-  border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 16px;
+}
+
+.myinfo-user-info {
+    margin-left: 5px;
 }
 
 .myinfo-avatar {
-  width: clamp(48px, 12vw, 60px);
-  height: clamp(48px, 12vw, 60px);
-  border-radius: 50%;
-  background-color: #4A90E2;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(20px, 5vw, 26px);
-  font-weight: bold;
-  flex-shrink: 0;
+    width: clamp(48px, 12vw, 60px);
+    height: clamp(48px, 12vw, 60px);
+    border-radius: 50%;
+    background-color: #7D756D;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(20px, 5vw, 26px);
+    font-weight: bold;
+    flex-shrink: 0;
 }
 
 .myinfo-name {
-  font-size: clamp(16px, 4vw, 18px);
-  font-weight: bold;
+    font-size: clamp(16px, 4vw, 18px);
+    font-weight: bold;
+    color: #57524d;
 }
 
 .myinfo-email {
-  font-size: clamp(12px, 3vw, 14px);
-  color: #888;
-  margin-top: 4px;
+    font-size: clamp(12px, 3vw, 14px);
+    color: #888;
+    margin-top: 4px;
 }
 
 .myinfo-plan-card {
-  padding: 20px;
-  background-color: #f0f0f0;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.myinfo-plan-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .myinfo-plan-label {
-  font-size: clamp(12px, 3vw, 13px);
-  color: #888;
+    font-size: 15px;
+    font-weight: 700;
+    color: #7D756D;
 }
 
 .myinfo-plan-name {
-  font-size: clamp(18px, 5vw, 22px);
-  font-weight: bold;
-  color: #4A90E2;
+    font-size: 18px;
+    font-weight: 700;
+    color: #7D756D;
 }
 
 .myinfo-plan-usage {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
 }
 
 .myinfo-plan-item {
-  display: flex;
-  justify-content: space-between;
-  font-size: clamp(12px, 3vw, 14px);
-  color: #555;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #555;
+    font-weight: 500;
 }
 
 .myinfo-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
 }
 
 .myinfo-menu-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: clamp(14px, 3.5vw, 18px) 16px;
-  background: none;
-  border: none;
-  border-bottom: 1px solid #f0f0f0;
-  font-size: clamp(14px, 4vw, 16px);
-  cursor: pointer;
-  text-align: left;
-  color: #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: clamp(14px, 3.5vw, 18px) 16px;
+    background: white;
+    border: none;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: clamp(14px, 4vw, 16px);
+    cursor: pointer;
+    text-align: left;
+    color: #57524d;
+    border-radius: 20px;
+    margin-bottom: 13px;
+    font-weight: 500;
 }
 
 .myinfo-menu-item.danger {
-  color: #ff4444;
+    color: #ff4444;
 }
 
 .myinfo-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  background-color: #f8f9ff;
-  border-radius: 12px;
-  margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background-color: white;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    margin-top: -10px
 }
 
 .myinfo-input {
-  width: 100%;
-  padding: clamp(12px, 3vw, 14px);
-  border-radius: 10px;
-  border: 1px solid #ddd;
-  font-size: clamp(14px, 4vw, 16px);
-  outline: none;
+    width: 100%;
+    padding: clamp(12px, 3vw, 14px);
+    border-radius: 20px;
+    border: 1px solid #ddd;
+    font-size: clamp(14px, 4vw, 16px);
+    outline: none;
 }
 
 .myinfo-input:focus {
-  border-color: #4A90E2;
+    border-color: #4A90E2;
 }
 
 .myinfo-form-button {
-  padding: clamp(12px, 3vw, 14px);
-  background-color: #4A90E2;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-size: clamp(14px, 4vw, 16px);
-  cursor: pointer;
+    padding: clamp(12px, 3vw, 14px);
+    background-color: #7D756D;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 550;
+    cursor: pointer;
 }
 
 .myinfo-form-button.danger {
-  background-color: #ff4444;
+    background-color: #ff4444;
 }
 
 .myinfo-delete-warn {
-  font-size: clamp(12px, 3vw, 13px);
-  color: #ff4444;
+    font-size: clamp(12px, 3vw, 13px);
+    color: #ff4444;
 }
 
 .myinfo-error {
-  color: red;
-  font-size: clamp(12px, 3vw, 14px);
-  text-align: center;
+    color: red;
+    font-size: clamp(12px, 3vw, 14px);
+    text-align: center;
 }
 
 .myinfo-success {
-  color: #44cc88;
-  font-size: clamp(12px, 3vw, 14px);
-  text-align: center;
+    color: #44cc88;
+    font-size: clamp(12px, 3vw, 14px);
+    text-align: center;
 }
