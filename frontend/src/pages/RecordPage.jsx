@@ -1,4 +1,5 @@
 import {useState, useEffect} from 'react'
+import {useLocation} from 'react-router-dom'
 import useAuthStore from '../store/authStore'
 import {getMe} from '../api/auth'
 import {getChatHistory} from '../api/chat'
@@ -9,15 +10,18 @@ import '../styles/RecordPage.css'
 
 export default function RecordPage() {
     const pinToken = useAuthStore((state) => state.pinToken)
+    const location = useLocation()
+    const params = new URLSearchParams(location.search)
+    const targetUserId = params.get('userId')
+    const targetUserName = params.get('userName')
+    const isGuardian = !!targetUserId
 
     const [user, setUser] = useState(null)
-    const [tab, setTab] = useState('chat')
+    const [tab, setTab] = useState(isGuardian ? 'emotion' : 'chat')
 
-    // 대화 기록
     const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
     const [chatHistory, setChatHistory] = useState([])
 
-    // 감정 그래프
     const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0])
     const [endDate, setEndDate] = useState('')
     const [emotion, setEmotion] = useState(null)
@@ -40,12 +44,11 @@ export default function RecordPage() {
         fetchUser()
     }, [])
 
-    // 오늘 대화 기록 기본 로드
     useEffect(() => {
-        if (tab === 'chat') {
+        if (tab === 'chat' && !isGuardian) {
             fetchChatHistory(today)
         }
-    }, [tab])
+    }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
 
     const fetchChatHistory = async (date) => {
         setError('')
@@ -74,19 +77,18 @@ export default function RecordPage() {
     }
 
     const fetchEmotion = async () => {
-        if (!user) return
+        const userId = targetUserId || user?.id
+        if (!userId) return
         setError('')
         setEmotion(null)
         setEmotionRange([])
         setLoading(true)
         try {
             if (endDate && endDate !== startDate) {
-                // 날짜 범위 → 선 그래프
-                const res = await getEmotionRange(user.id, startDate, endDate)
+                const res = await getEmotionRange(userId, startDate, endDate)
                 setEmotionRange(res.data)
             } else {
-                // 날짜 1개 → 레이더 차트
-                const res = await getDailyEmotion(user.id, startDate)
+                const res = await getDailyEmotion(userId, startDate)
                 setEmotion(res.data)
             }
         } catch (e) {
@@ -99,7 +101,7 @@ export default function RecordPage() {
     const handleTabChange = (newTab) => {
         setTab(newTab)
         setError('')
-        if (newTab === 'chat') {
+        if (newTab === 'chat' && !isGuardian) {
             fetchChatHistory(selectedDate)
         }
     }
@@ -109,16 +111,20 @@ export default function RecordPage() {
             <div className="record-box">
 
                 <div className="record-header">
-                    <h2 className="record-title">기록</h2>
+                    <h2 className="record-title">
+                        {isGuardian ? `${targetUserName}님의 기록` : '기록'}
+                    </h2>
                 </div>
 
                 <div className="record-tabs">
-                    <button
-                        className={`record-tab ${tab === 'chat' ? 'active' : ''}`}
-                        onClick={() => handleTabChange('chat')}
-                    >
-                        대화 기록
-                    </button>
+                    {!isGuardian && (
+                        <button
+                            className={`record-tab ${tab === 'chat' ? 'active' : ''}`}
+                            onClick={() => handleTabChange('chat')}
+                        >
+                            대화 기록
+                        </button>
+                    )}
                     <button
                         className={`record-tab ${tab === 'emotion' ? 'active' : ''}`}
                         onClick={() => handleTabChange('emotion')}
@@ -128,7 +134,7 @@ export default function RecordPage() {
                 </div>
 
                 {/* 대화 기록 탭 */}
-                {tab === 'chat' && (
+                {tab === 'chat' && !isGuardian && (
                     <>
                         <div className="record-date-picker">
                             <label className="record-date-label">날짜 선택</label>
@@ -191,10 +197,7 @@ export default function RecordPage() {
                                     max={today}
                                 />
                             </div>
-                            <button
-                                className="record-emotion-btn"
-                                onClick={fetchEmotion}
-                            >
+                            <button className="record-emotion-btn" onClick={fetchEmotion}>
                                 조회
                             </button>
                         </div>

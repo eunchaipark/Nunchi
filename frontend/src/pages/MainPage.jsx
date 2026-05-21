@@ -5,19 +5,22 @@ import {getDailyEmotion, getRecentDay, getWeeklySummary} from '../api/emotion'
 import {getUsage} from '../api/usage'
 import BottomNav from '../components/BottomNav'
 import ChatModal from '../components/ChatModal'
+import {getMyElders} from '../api/user'
 import '../styles/MainPage.css'
+import { useNavigate } from 'react-router-dom'
 
 export default function MainPage() {
     const {user, setUser} = useAuthStore()
     const pinToken = useAuthStore((state) => state.pinToken)
-
+    const navigate = useNavigate()
     const [emotion, setEmotion] = useState(null)
     const [recentDay, setRecentDay] = useState(null)
     const [weeklySummary, setWeeklySummary] = useState(null)
     const [usage, setUsage] = useState(null)
     const [showChat, setShowChat] = useState(false)
     const [loading, setLoading] = useState(true)
-
+    const [elders, setElders] = useState([])
+    const [showElders, setShowElders] = useState(false)
     const today = new Date().toLocaleDateString('ko-KR', {
         year: 'numeric', month: 'long', day: 'numeric', weekday: 'long',
     })
@@ -29,6 +32,8 @@ export default function MainPage() {
                 setUser(meRes.data)
                 const userId = meRes.data.id
                 const today = new Date().toISOString().split('T')[0]
+                const eldersRes = await getMyElders()
+                if (eldersRes.data.length > 0) setElders(eldersRes.data)
 
                 const [usageRes, emotionRes, recentRes, weeklyRes] = await Promise.allSettled([
                     getUsage(),
@@ -86,8 +91,31 @@ export default function MainPage() {
                 {/* 상단 헤더 */}
                 <div className="main-header">
                     <p className="main-date">{today}</p>
-                    <h2 className="main-greeting">{user?.name || ''}님, 안녕하세요</h2>
+                    <div className="main-header-row">
+                        <h2 className="main-greeting">{user?.name || ''}님, 안녕하세요 </h2>
+                        {elders.length > 0 && (
+                            <button className="main-elder-btn" onClick={() => setShowElders(!showElders)}>
+                                담당자
+                            </button>
+                        )}
+                    </div>
                 </div>
+
+                {/* 담당 노인 목록 */}
+                {showElders && elders.length > 0 && (
+                    <div className="main-elder-list">
+                        {elders.map((elder, i) => (
+                            <button
+                                key={i}
+                                className="main-elder-item"
+                                onClick={() => navigate(`/record?userId=${elder.id}&userName=${elder.name}`)}
+                            >
+                                <span>{elder.name}</span>
+                                <span>›</span>
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 {/* 오늘 감정 카드 */}
                 <div className="main-emotion-card">

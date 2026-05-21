@@ -199,3 +199,42 @@
     font-size: clamp(12px, 3vw, 14px);
     text-align: center;
 }
+
+.myinfo-guardian-label {
+    font-size: clamp(12px, 3vw, 13px);
+    color: #888;
+    font-weight: bold;
+}
+
+.myinfo-code-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    background-color: #F7F5F2;
+    border-radius: 10px;
+    gap: 4px;
+}
+
+.myinfo-code {
+    font-size: clamp(20px, 5vw, 24px);
+    font-weight: bold;
+    color: #7D756D;
+    letter-spacing: 4px;
+}
+
+.myinfo-code-desc {
+    font-size: clamp(11px, 2.5vw, 12px);
+    color: #aaa;
+}
+
+.myinfo-guardian-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background-color: #F7F5F2;
+    border-radius: 10px;
+    font-size: clamp(13px, 3.5vw, 15px);
+    color: #57524d;
+}

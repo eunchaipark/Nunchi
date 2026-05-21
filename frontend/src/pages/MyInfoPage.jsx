@@ -3,6 +3,7 @@ import {useNavigate} from 'react-router-dom'
 import useAuthStore from '../store/authStore'
 import {getMe, changePassword, deleteAccount} from '../api/auth'
 import {getUsage} from '../api/usage'
+import {createGuardianCode, connectGuardian, getMyElders, getMyGuardians} from '../api/user'
 import BottomNav from '../components/BottomNav'
 import '../styles/MyInfoPage.css'
 
@@ -16,12 +17,18 @@ export default function MyInfoPage() {
 
     const [showChangePassword, setShowChangePassword] = useState(false)
     const [showDeleteAccount, setShowDeleteAccount] = useState(false)
+    const [showGuardian, setShowGuardian] = useState(false)
 
     const [currentPassword, setCurrentPassword] = useState('')
     const [newPassword, setNewPassword] = useState('')
     const [deletePassword, setDeletePassword] = useState('')
     const [error, setError] = useState('')
     const [success, setSuccess] = useState('')
+
+    const [guardianCode, setGuardianCode] = useState('')
+    const [connectCode, setConnectCode] = useState('')
+    const [elders, setElders] = useState([])
+    const [guardians, setGuardians] = useState([])
 
     useEffect(() => {
         const fetchData = async () => {
@@ -30,6 +37,10 @@ export default function MyInfoPage() {
                 setUser(meRes.data)
                 const usageRes = await getUsage()
                 setUsage(usageRes.data)
+                const eldersRes = await getMyElders()
+                setElders(eldersRes.data)
+                const guardiansRes = await getMyGuardians()
+                setGuardians(guardiansRes.data)
             } catch (e) {
                 console.error(e)
             } finally {
@@ -67,6 +78,27 @@ export default function MyInfoPage() {
     const handleLogout = () => {
         logout()
         navigate('/login')
+    }
+
+    const handleCreateCode = async () => {
+        try {
+            const res = await createGuardianCode()
+            setGuardianCode(res.data.code)
+        } catch (e) {
+            setError('코드 생성에 실패했어요')
+        }
+    }
+
+    const handleConnectGuardian = async () => {
+        try {
+            await connectGuardian(connectCode)
+            setSuccess('보호자 연결이 완료됐어요')
+            setConnectCode('')
+            const eldersRes = await getMyElders()
+            setElders(eldersRes.data)
+        } catch (e) {
+            setError(e.response?.data?.detail || '연결에 실패했어요')
+        }
     }
 
     if (loading) return <div className="myinfo-loading">불러오는 중...</div>
@@ -115,6 +147,67 @@ export default function MyInfoPage() {
 
                 {/* 메뉴 */}
                 <div className="myinfo-menu">
+
+                    {/* 보호자 연결 */}
+                    <button
+                        className="myinfo-menu-item"
+                        onClick={() => setShowGuardian(!showGuardian)}
+                    >
+                        <span>보호자 연결 관리</span>
+                        <span>›</span>
+                    </button>
+
+                    {showGuardian && (
+                        <div className="myinfo-form">
+                            <p className="myinfo-guardian-label">내 연결 코드 생성</p>
+                            <button className="myinfo-form-button" onClick={handleCreateCode}>
+                                코드 생성
+                            </button>
+                            {guardianCode && (
+                                <div className="myinfo-code-box">
+                                    <span className="myinfo-code">{guardianCode}</span>
+                                    <p className="myinfo-code-desc">24시간 유효해요</p>
+                                </div>
+                            )}
+
+                            <p className="myinfo-guardian-label" style={{marginTop: 8}}>보호자로 등록하기</p>
+                            <input
+                                className="myinfo-input"
+                                type="text"
+                                placeholder="연결 코드 입력"
+                                value={connectCode}
+                                onChange={(e) => setConnectCode(e.target.value.toUpperCase())}
+                                maxLength={8}
+                            />
+                            <button className="myinfo-form-button" onClick={handleConnectGuardian}>
+                                연결하기
+                            </button>
+
+                            {elders.length > 0 && (
+                                <>
+                                    <p className="myinfo-guardian-label" style={{marginTop: 8}}>담당 중인 분</p>
+                                    {elders.map((elder, i) => (
+                                        <div key={i} className="myinfo-guardian-item">
+                                            <span>{elder.name}</span>
+                                        </div>
+                                    ))}
+                                </>
+                            )}
+
+                            {guardians.length > 0 && (
+                                <>
+                                    <p className="myinfo-guardian-label" style={{marginTop: 8}}>내 보호자</p>
+                                    {guardians.map((guardian, i) => (
+                                        <div key={i} className="myinfo-guardian-item">
+                                            <span>{guardian.name}</span>
+                                        </div>
+                                    ))}
+                                </>
+                            )}
+                        </div>
+                    )}
+
+                    {/* 비밀번호 변경 */}
                     <button
                         className="myinfo-menu-item"
                         onClick={() => setShowChangePassword(!showChangePassword)}
@@ -139,10 +232,7 @@ export default function MyInfoPage() {
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
                             />
-                            <button
-                                className="myinfo-form-button"
-                                onClick={handleChangePassword}
-                            >
+                            <button className="myinfo-form-button" onClick={handleChangePassword}>
                                 변경하기
                             </button>
                         </div>
@@ -173,10 +263,7 @@ export default function MyInfoPage() {
                                 value={deletePassword}
                                 onChange={(e) => setDeletePassword(e.target.value)}
                             />
-                            <button
-                                className="myinfo-form-button danger"
-                                onClick={handleDeleteAccount}
-                            >
+                            <button className="myinfo-form-button danger" onClick={handleDeleteAccount}>
                                 탈퇴하기
                             </button>
                         </div>
