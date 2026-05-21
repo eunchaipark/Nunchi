@@ -29,8 +29,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    volumes:
-      - ./app:/app/app
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
 
   frontend:
     build:
