@@ -7,6 +7,7 @@ import PinPage from './pages/PinPage'
 import MainPage from './pages/MainPage'
 import RecordPage from './pages/RecordPage'
 import MyInfoPage from './pages/MyInfoPage'
+import PinModal from './components/PinModal'
 
 function PrivateRoute({ children }) {
   const token = useAuthStore((state) => state.token)
@@ -19,8 +20,10 @@ function PinRoute({ children }) {
 }
 
 function App() {
+  const showPinModal = useAuthStore((state) => state.showPinModal)
   return (
     <BrowserRouter>
+      {showPinModal && <PinModal />}
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

@@ -1,10 +1,10 @@
 import axios from 'axios'
+import useAuthStore from '../store/authStore'
 
 const API = axios.create({
   baseURL: 'http://localhost:8000',
 })
 
-// 요청마다 토큰 자동 첨부
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
   if (token) {
@@ -13,13 +13,18 @@ API.interceptors.request.use((config) => {
   return config
 })
 
-// 401 에러 시 자동 로그아웃 + 로그인 페이지로
 API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('token')
-      window.location.href = '/login'
+      const detail = error.response?.data?.detail
+      console.log('401 detail:', detail)
+      if (detail === 'PIN_EXPIRED') {
+        useAuthStore.getState().setShowPinModal(true)
+      } else {
+        localStorage.removeItem('token')
+        window.location.href = '/login'
+      }
     }
     return Promise.reject(error)
   }

@@ -1,6 +1,8 @@
 import {useState, useEffect, useRef} from 'react'
 import {sendMessage, getChatHistory} from '../api/chat'
 import '../styles/ChatModal.css'
+import {getUsage} from "../api/usage";
+import useAuthStore from '../store/authStore'
 
 export default function ChatModal({pinToken, onClose}) {
     const [messages, setMessages] = useState([])
@@ -29,36 +31,52 @@ export default function ChatModal({pinToken, onClose}) {
         }
     }, [])
 
+    useEffect(() => {
+        if (!mode) return
+        const fetchUsage = async () => {
+            try {
+                const res = await getUsage()
+                setRemainingSeconds(res.data.voice_remaining_sec)
+            } catch (e) {
+                console.error(e)
+            }
+        }
+        fetchUsage()
+    }, [mode, pinToken])
+
     // 모드 선택 후 오늘 대화 기록 불러오기
     const [historyLoading, setHistoryLoading] = useState(true)
 
     // 모드 선택 후 오늘 대화 기록 불러오기
     useEffect(() => {
-        if (!mode) return
-        const fetchHistory = async () => {
-            setHistoryLoading(true)
-            try {
-                const res = await getChatHistory(pinToken)
-                const today = new Date().toLocaleDateString('ko-KR', {timeZone: 'Asia/Seoul'})
-                const todayMessages = res.data
-                    .filter(conv => {
-                        const localDate = new Date(conv.created_at + 'Z').toLocaleDateString('ko-KR', {timeZone: 'Asia/Seoul'})
-                        return localDate === today
-                    })
-                    .reverse()
-                    .flatMap(conv => [
-                        {role: 'user', content: conv.content},
-                        {role: 'ai', content: conv.ai_response},
-                    ])
-                setMessages(todayMessages)
-            } catch (e) {
-                console.error(e)
-            } finally {
-                setHistoryLoading(false)
+            if (!mode) return
+            const fetchHistory = async () => {
+                setHistoryLoading(true)
+                try {
+                    const res = await getChatHistory(pinToken)
+                    const today = new Date().toLocaleDateString('ko-KR', {timeZone: 'Asia/Seoul'})
+                    const todayMessages = res.data
+                        .filter(conv => {
+                            const localDate = new Date(conv.created_at + 'Z').toLocaleDateString('ko-KR', {timeZone: 'Asia/Seoul'})
+                            return localDate === today
+                        })
+                        .reverse()
+                        .flatMap(conv => [
+                            {role: 'user', content: conv.content},
+                            {role: 'ai', content: conv.ai_response},
+                        ])
+                    setMessages(todayMessages)
+                } catch (e) {
+                    if (e.response?.data?.detail === 'PIN_EXPIRED') {
+                        useAuthStore.getState().setShowPinModal(true)
+                    }
+                } finally {
+                    setHistoryLoading(false)
+                }
             }
-        }
-        fetchHistory()
-    }, [mode])
+            fetchHistory()
+        }, [mode]
+    )
 
     const startRecording = () => {
         if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
@@ -186,7 +204,7 @@ export default function ChatModal({pinToken, onClose}) {
                         <p className="modal-empty">불러오는 중...</p>
                     ) : messages.length === 0 ? (
                         <p className="modal-empty">
-                            {mode === 'voice' ? '버튼을 눌러 말씀해주세요' : '안녕하세요! 무슨 이야기든 편하게 해주세요 😊'}
+                            {mode === 'voice' ? '버튼을 눌러 말씀해주세요' : '안녕하세요! 무슨 이야기든 편하게 해주세요'}
                         </p>
                     ) : (
                         messages.map((msg, i) => (
