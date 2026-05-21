@@ -13,11 +13,12 @@ from app.domains.user.controller import router as user_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 시작
-    async with engine.begin() as conn:
-        print("DB 연결 성공!")
+    try:
+        async with engine.begin() as conn:
+            print("DB 연결 성공!")
+    except Exception as e:
+        print(f"DB 연결 실패: {e}")
     yield
-    # 종료
     await engine.dispose()
 
 
