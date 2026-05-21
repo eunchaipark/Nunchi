@@ -55,5 +55,6 @@ def decode_pin_token(token: str) -> str:
             raise ValueError("PIN 토큰이 아니에요")
         encrypted_pin = payload.get("pin")
         return decrypt(encrypted_pin, settings.JWT_SECRET_KEY[:32].ljust(32)[:32])
-    except JWTError:
+    except JWTError as e:
+        print(f"JWTError: {e}")
         raise ValueError("PIN 토큰이 유효하지 않아요")
