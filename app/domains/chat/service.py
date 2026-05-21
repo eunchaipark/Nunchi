@@ -58,7 +58,14 @@ class ChatService:
 
     async def chat(self, user: User, data: ChatRequest) -> ChatResponse:
 
-        # 글자 수 체크
+        # 1. PIN 토큰 검증 (제일 먼저)
+        try:
+            pin = decode_pin_token(data.pin_token)
+        except (ValueError, TypeError) as e:
+            print(f"PIN 토큰 오류: {e}")
+            raise HTTPException(status_code=401, detail="PIN_EXPIRED")
+
+        # 2. 글자 수 체크
         if not data.voice_seconds and len(data.message) > 0:
             plan = await self.usage_repo.get_plan(user.id)
             if plan and len(data.message) > plan.text_max_length:
@@ -67,33 +74,28 @@ class ChatService:
                     detail=f"텍스트는 {plan.text_max_length}자 이하로 입력해주세요"
                 )
 
-        # 사용량 체크
+        # 3. 사용량 체크
         usage_service = UsageService(self.usage_repo)
         quota = await usage_service.check_quota(user.id, data.voice_seconds)
         if not quota.can_use:
             raise HTTPException(status_code=429, detail=quota.reason)
 
-        try:
-            pin = decode_pin_token(data.pin_token)
-        except (ValueError, TypeError) as e:
-            raise HTTPException(status_code=401, detail=str(e))
-
-        # 1. 최근 5턴 가져오기 (슬라이딩 윈도우)
+        # 4. 최근 5턴 가져오기 (슬라이딩 윈도우)
         recent = await self.repo.get_recent_conversations(user.id)
 
-        # 2. 메시지 컨텍스트 조립 --> 복호화 해서 AI.에 전달
+        # 5. 메시지 컨텍스트 조립
         messages = []
         for conv in recent:
             try:
                 content = decrypt(conv.encrypted_content, pin)
                 ai_resp = decrypt(conv.encrypted_ai_response, pin)
             except Exception as e:
-                content = conv.encrypted_content
-                ai_resp = conv.encrypted_ai_response
+                print(f"복호화 실패 id={conv.id}: {e}")
+                continue
             messages.append({"role": "user", "content": content})
             messages.append({"role": "model", "content": ai_resp})
 
-        # RAG 유사대화 검색
+        # 6. RAG 유사대화 검색
         retriever = Retriever(self.db)
         similar = await retriever.search_similar(user.id, data.message)
         if similar:
@@ -120,18 +122,17 @@ class ChatService:
 
         messages.append({"role": "user", "content": data.message})
 
-        #  AI 호출
+        # 7. AI 호출
         ai_response_raw = await AIClient.chat(messages, SYSTEM_PROMPT)
 
-        #  파싱
+        # 8. 파싱
         ai_response, fixed_content, emotion_scores = ChatService._parse_response(ai_response_raw)
 
-        # 암호화 해서 저장
+        # 9. 암호화 후 저장
         encrypt_content = encrypt(data.message, pin)
         encrypted_fixed = encrypt(fixed_content, pin) if fixed_content else None
         encrypt_ai_response = encrypt(ai_response, pin)
 
-        #  대화 저장
         conversation = await self.repo.save_conversation(
             user_id=user.id,
             content=encrypt_content,
@@ -139,25 +140,25 @@ class ChatService:
             ai_response=encrypt_ai_response,
         )
 
-        # 대화 저장후 임베딩 저장 RAG용
+        # 10. 임베딩 저장 (RAG용)
         await retriever.save_embedding(
             user_id=user.id,
             conversation_id=conversation.id,
             content=data.message,
         )
 
-        #  감정 점수 저장
+        # 11. 감정 점수 저장
         if emotion_scores:
             saved_emotion = await self.emotion_repo.save_emotion(
                 user_id=user.id,
                 conversation_id=conversation.id,
                 scores=emotion_scores,
             )
-            # 7. 위험도 체크 후 알림
+            # 12. 위험도 체크 후 알림
             notification_service = NotificationService(self.notification_repo)
             await notification_service.check_and_notify(user.id, saved_emotion.overall_risk)
 
-        # 사용량 차감
+        # 13. 사용량 차감
         await usage_service.consume(user.id, data.voice_seconds)
 
         return ChatResponse(
@@ -170,15 +171,12 @@ class ChatService:
     def _parse_response(raw: str) -> tuple[str, str, dict]:
         import re, json
 
-        # 교정본 파싱
         fixed_match = re.search(r'\[FIXED\](.*?)\[/FIXED\]', raw, re.DOTALL)
         fixed_content = fixed_match.group(1).strip() if fixed_match else ""
 
-        # 대화 응답 파싱
         response_match = re.search(r'\[RESPONSE\](.*?)\[/RESPONSE\]', raw, re.DOTALL)
         ai_response = response_match.group(1).strip() if response_match else raw.strip()
 
-        # 감정 점수 파싱
         emotion_match = re.search(r'\[EMOTION_SCORE\](.*?)\[/EMOTION_SCORE\]', raw, re.DOTALL)
         if emotion_match:
             emotion_scores = json.loads(emotion_match.group(1).strip())
