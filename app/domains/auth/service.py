@@ -98,6 +98,6 @@ class AuthService:
         if not user.has_pin:
             raise HTTPException(status_code=400, detail="Pin이 설정되지 않았습니다")
         if not AuthService.verify_password(data.pin, user.pin_hash):
-            raise HTTPException(status_code=401, detail="Pin이 틀렸습니다")
+            raise HTTPException(status_code=401, detail="PIN이 틀렸어요")
         pin_token = create_pin_token(data.pin)
         return {"pin_token": pin_token, "message": "PIN 확인되었어요"}
