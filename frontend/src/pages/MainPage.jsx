@@ -21,7 +21,6 @@ export default function MainPage() {
     const today = new Date().toLocaleDateString('ko-KR', {
         year: 'numeric', month: 'long', day: 'numeric', weekday: 'long',
     })
-    const todayISO = new Date().toISOString().split('T')[0]
 
     useEffect(() => {
         const fetchData = async () => {
@@ -29,10 +28,11 @@ export default function MainPage() {
                 const meRes = await getMe()
                 setUser(meRes.data)
                 const userId = meRes.data.id
+                const today = new Date().toISOString().split('T')[0]
 
                 const [usageRes, emotionRes, recentRes, weeklyRes] = await Promise.allSettled([
                     getUsage(),
-                    getDailyEmotion(userId, todayISO),
+                    getDailyEmotion(userId, today),
                     getRecentDay(userId),
                     getWeeklySummary(userId),
                 ])
@@ -98,7 +98,8 @@ export default function MainPage() {
                             <div className="main-emotion-top">
                                 <p className="main-emotion-label">오늘의 감정 상태</p>
                                 <div className="main-emotion-status-row">
-                                    <span className="main-emotion-status" style={{color: getRiskColor(emotion.avg_overall_risk)}}>
+                                    <span className="main-emotion-status"
+                                          style={{color: getRiskColor(emotion.avg_overall_risk)}}>
                                       {getRiskLabel(emotion.avg_overall_risk)}
                                     </span>
                                     <span className="main-emotion-score">{emotion.avg_overall_risk}점</span>
