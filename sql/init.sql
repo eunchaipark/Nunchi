@@ -84,6 +84,15 @@ CREATE TABLE IF NOT EXISTS notification_logs (
     channel VARCHAR(10) NOT NULL
 );
 
+-- 보호자 연결 코드
+CREATE TABLE IF NOT EXISTS guardian_codes (
+    id SERIAL PRIMARY KEY,
+    elder_id INTEGER REFERENCES users(id) NOT NULL,
+    code VARCHAR(8) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW(),
+    expires_at TIMESTAMP NOT NULL
+);
+
 
 -- =====================
 -- 테스트 데이터

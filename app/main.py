@@ -8,6 +8,8 @@ from app.domains.chat.controller import router as chat_router
 from app.domains.emotion.controller import router as emotion_router
 from app.domains.notification.controller import router as notification_router
 from app.domains.usage.controller import router as usage_router
+from app.domains.user.controller import router as user_router
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -31,6 +33,8 @@ app.include_router(notification_router)
 
 app.include_router(usage_router)
 
+app.include_router(user_router)
+
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
@@ -39,7 +43,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 
 @app.get("/")

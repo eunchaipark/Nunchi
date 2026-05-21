@@ -1,4 +1,4 @@
-from sqlalchemy import String, Boolean, DateTime, Integer, func
+from sqlalchemy import String, Boolean, DateTime, Integer, func, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 from typing import Optional
 from app.core.models.base import Base
@@ -16,6 +16,7 @@ class User(Base):
     created_at: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
     pin_hash: Mapped[Optional[str]] = mapped_column(String, nullable=True)
 
+
 class UserPlan(Base):
     __tablename__ = "user_plans"
 
@@ -24,3 +25,13 @@ class UserPlan(Base):
     voice_limit_sec: Mapped[int] = mapped_column(Integer, nullable=False)
     text_limit: Mapped[int] = mapped_column(Integer, nullable=False)
     text_max_length: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class GuardianCode(Base):
+    __tablename__ = "guardian_codes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    elder_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    code: Mapped[str] = mapped_column(String(8), unique=True, nullable=False)
+    created_at: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
+    expires_at: Mapped[DateTime] = mapped_column(DateTime, nullable=False)
