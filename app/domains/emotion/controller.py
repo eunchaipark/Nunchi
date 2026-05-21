@@ -60,7 +60,10 @@ async def get_recent_day(
 ):
     repo = EmotionRepository(db)
     service = EmotionService(repo)
-    return await service.get_recent_day(user_id)
+    result =  await service.get_recent_day(user_id)
+    if not result:
+        return None
+    return result
 
 
 @router.get("/{user_id}/weekly-summary", response_model=WeeklySummaryResponse | None)
@@ -71,4 +74,7 @@ async def get_weekly_summary(
 ):
     repo = EmotionRepository(db)
     service = EmotionService(repo)
-    return await service.get_weekly_summary(user_id)
+    result =  await service.get_weekly_summary(user_id)
+    if not result:
+        return None
+    return result

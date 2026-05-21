@@ -12,7 +12,7 @@ class EmotionService:
     async def get_daily(self, user_id: int, target_date: date) -> EmotionReportResponse:
         result = await self.repo.get_daily_average(user_id, target_date)
         if not result:
-            raise HTTPException(status_code=404, detail="해당 날짜의 감정 데이터가 없어요")
+            return None
         return EmotionReportResponse(
             user_id=user_id,
             avg_loneliness=result["avg_loneliness"],
