@@ -38,7 +38,7 @@ async def get_history(
     try:
         pin = decode_pin_token(pin_token)
     except ValueError as e:
-        raise HTTPException(status_code=401, detail=str(e))
+        raise HTTPException(status_code=401, detail="PIN_EXPIRED")
     repo = ChatRepository(db)
     conversation = await repo.get_conversation(current_user.id)
 
