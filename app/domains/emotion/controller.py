@@ -14,7 +14,7 @@ from app.domains.user.models import User
 router = APIRouter(prefix="/emotion", tags=["emotion"])
 
 
-@router.get("/{user_id}/daily", response_model=EmotionReportResponse)
+@router.get("/{user_id}/daily")
 async def get_daily(
         user_id: int,
         target_date: date,
@@ -23,7 +23,10 @@ async def get_daily(
 ):
     repo = EmotionRepository(db)
     service = EmotionService(repo)
-    return await service.get_daily(user_id, target_date)
+    result = await service.get_daily(user_id, target_date)
+    if not result:
+        return None  # 404 대신 null 반환
+    return result
 
 
 @router.get("/{user_id}/risk", response_model=RiskResponse)
