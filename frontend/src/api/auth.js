@@ -51,4 +51,14 @@ export const changePassword = (current_password, new_password) =>
 export const deleteAccount = (password) =>
   API.delete('/auth/me', { data: { password } })
 
+export const checkEmail = (email) =>
+  API.post('/auth/email/check', { email })
+
+export const sendVerificationCode = (email) =>
+  API.post('/auth/email/send-code', { email })
+
+export const verifyEmailCode = (email, code) =>
+  API.post('/auth/email/verify-code', { email, code })
+
+
 export default API
