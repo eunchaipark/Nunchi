@@ -82,6 +82,16 @@ CREATE TABLE IF NOT EXISTS notification_logs (
     channel VARCHAR(10) NOT NULL
 );
 
+-- 이메일 인증 코드
+CREATE TABLE IF NOT EXISTS email_verifications (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR NOT NULL,
+    code VARCHAR(6) NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    verified BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
 
 -- =====================
 -- 테스트 데이터

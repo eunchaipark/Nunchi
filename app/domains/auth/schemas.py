@@ -72,3 +72,15 @@ class GuardianListResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class EmailCheckRequest(BaseModel):
+    email: str
+
+class EmailVerifyRequest(BaseModel):
+    email: str
+    code: str
+
+class EmailAvailableResponse(BaseModel):
+    available: bool
+    message: str
