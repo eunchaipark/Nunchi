@@ -27,7 +27,7 @@
   color: #7D756D;
   margin: 0 0 24px 0;
   font-size: 32px;
-  font-family: 'Kodchasan', sans-serif;
+  font-family: 'Pretendard', sans-serif;
   font-weight: bold;
 }
 
@@ -39,7 +39,7 @@
   font-size: clamp(14px, 4vw, 17px);
   outline-color: #7D756D;
   color: #000000;
-  font-family: 'Kodchasan', sans-serif;
+  font-family: 'Pretendard', sans-serif;
   background-color: #ffffff;
   font-weight: normal;
 }
@@ -107,6 +107,6 @@
   margin-top: 15px;
   margin-bottom: 30px;
   text-decoration: none;
-  font-family: 'Kodchasan', sans-serif;
+  font-family: 'Pretendard', sans-serif;
   font-weight: 480;
 }

@@ -20,7 +20,7 @@
 .register-title {
     font-size: 32px;
     margin: 125px 0 16px 0;
-    font-family: 'Kodchasan', sans-serif;
+    font-family: 'Pretendard', sans-serif;
     font-weight: bold;
     color: #7D756D;
 }
@@ -32,7 +32,7 @@
     border: 1px solid #ddd;
     font-size: clamp(14px, 4vw, 17px);
     outline: none;
-    font-family: 'Kodchasan', sans-serif;
+    font-family: 'Pretendard', sans-serif;
     background-color: #ffffff;
     box-sizing: border-box;
 }
