@@ -41,13 +41,18 @@
     
 - AI PIPLINE & 보안구조 설계
     
-    ![image.png](attachment:ec7cefc8-d4a4-4d91-9ed7-119d004dc468:image.png)
     
-    ![image.png](attachment:a64d900f-f541-4065-ad0d-52f43654b16b:image.png)
+    
+    <img width="1431" height="330" alt="AI파이프라인" src="https://github.com/user-attachments/assets/77999518-3c3c-4680-9253-f78d6bff8b97" />
+    <img width="941" height="231" alt="보안구조" src="https://github.com/user-attachments/assets/f8d76803-ea81-437f-8ba8-3ddbedb1ba8d" />
+
+
+
     
 - 아키텍처 구조 설계
     
-    ![image.png](attachment:7e4e27b0-bae8-4f3b-b68b-18f880628e97:image.png)
+    <img width="1820" height="991" alt="아키텍처 구조" src="https://github.com/user-attachments/assets/4da760d3-13f2-4516-9de9-f902fe0c21b7" />
+
     
 
 ### *Member*
@@ -68,7 +73,11 @@ https://canva.link/wypqv68xrpb2oun
 
 ---
 
-[bandicam 2026-05-26 16-33-01-716.mp4](attachment:de6a7fd7-34bb-4985-880e-36d34d6e02aa:bandicam_2026-05-26_16-33-01-716.mp4)
+
+
+https://github.com/user-attachments/assets/fb21bc41-cb90-4641-aa19-93530e7afe69
+
+
 
 회원가입 & 로그인
 
@@ -97,7 +106,11 @@ https://canva.link/wypqv68xrpb2oun
 
 ---
 
-[bandicam 2026-05-27 11-13-22-388.mp4](attachment:05f9380b-0be6-460e-9d76-788f94a6adce:bandicam_2026-05-27_11-13-22-388.mp4)
+
+
+https://github.com/user-attachments/assets/4a7d2be2-a83c-4930-b9ec-d2616a2deada
+
+
 
 **AI대화 및 AI 감정분석**
 
@@ -122,7 +135,11 @@ https://canva.link/wypqv68xrpb2oun
 
 ---
 
-[bandicam 2026-05-26 16-46-32-687.mp4](attachment:8ca91289-a2a4-45a2-889a-6cd05d2807c2:bandicam_2026-05-26_16-46-32-687.mp4)
+
+
+https://github.com/user-attachments/assets/6f3759d5-6469-49bb-a8e5-0f9708847a24
+
+
 
 **기록 페이지** 
 
@@ -135,7 +152,11 @@ https://canva.link/wypqv68xrpb2oun
 
 ---
 
-[bandicam 2026-05-26 17-11-03-218.mp4](attachment:9538caa7-e56b-44ce-993f-87db35e174b1:bandicam_2026-05-26_17-11-03-218.mp4)
+
+
+https://github.com/user-attachments/assets/833badb6-b10d-46dc-af88-04e7e9b0121e
+
+
 
 **내정보 페이지 & 보호자 연결**
 
@@ -288,7 +309,8 @@ https://canva.link/wypqv68xrpb2oun
     - 방언/오타 교정본은 별도 암호화 저장 → 기록 페이지에서 원문과 교정본 함께 표시
 - ERD 설계 및 Postgre DB 구축
     
-    ![image.png](attachment:8622ce91-158f-479e-888c-9f8e980fb68f:image.png)
+    <img width="1387" height="1063" alt="DB" src="https://github.com/user-attachments/assets/e9a3ce58-ec82-4575-aa08-5df18a78d79c" />
+
     
 - AES-256 이중 암호화
     
